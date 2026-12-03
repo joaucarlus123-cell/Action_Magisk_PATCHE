@@ -32,19 +32,22 @@ jobs:
           aria2c -s 10 -x 10 -d . -o boot.img "${{ github.event.inputs.boot_url }}"
           wget -O Magisk-v23.0.apk "https://github.com/topjohnwu/Magisk/releases/download/v23.0/Magisk-v23.0.apk"
           unzip Magisk-v23.0.apk -d magisk_files
-          cp magisk_files/lib/armeabi-v7a/libmagiskboot.so ./magiskboot
+          cp magisk_files/lib/x86/libmagiskboot.so ./magiskboot
           cp magisk_files/lib/armeabi-v7a/libmagisk32.so ./magisk32
           cp magisk_files/lib/armeabi-v7a/libmagiskinit.so ./magiskinit
           cp magisk_files/assets/boot_patch.sh ./
           cp magisk_files/assets/util_functions.sh ./
+          sed -i 's|#!/system/bin/sh|#!/bin/bash|g' boot_patch.sh
           chmod +x magiskboot magisk32 magiskinit boot_patch.sh
-          ./boot_patch.sh boot.img
-          cp new-boot.img done/boot_patched.img
-          tar -cvf done/boot_patched_odin.tar new-boot.img
+          bash ./boot_patch.sh boot.img
+          cp new-boot.img done/boot.img
+          cd done
+          tar -cvf boot_patched_odin.tar boot.img
           cd ${{ github.workspace }}
           touch info.md
           echo "Data: $(TZ=America/Sao_Paulo date '+%Y-%m-%d %H:%M:%S')" >> info.md
           echo "Link original: ${{ github.event.inputs.boot_url }}" >> info.md
+
 
       - name: 上传镜像
         uses: ncipollo/release-action@v1.12.0
